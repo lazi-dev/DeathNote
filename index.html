@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TERMINAL_DEATH_NOTE_V.4.04</title>
+    <link href="https://fonts.googleapis.com/css2?family=Creepster&family=VT323&display=swap" rel="stylesheet">
+    <style>
+        /* CSS RESET & BASE */
+        body, html {
+            margin: 0; padding: 0; 
+            background: #000;
+            color: #fff;
+            font-family: 'VT323', monospace;
+            height: 100vh;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* OVERLAY UNTUK AKTIVASI AUDIO */
+        #audio-starter {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; z-index: 3000; display: flex;
+            align-items: center; justify-content: center;
+            cursor: pointer; font-size: 2rem; color: #ff003c;
+            text-align: center; padding: 20px;
+        }
+
+        /* EFEK SCREEN RUSAK (SCANLINES) */
+        .overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), 
+                        linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 2px, 3px 100%;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        /* LOADING SCREEN */
+        #loading-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #000; z-index: 1000; padding: 20px;
+            box-sizing: border-box; font-size: 1.2rem;
+            display: none;
+        }
+        .error { color: #ff003c; text-shadow: 0 0 8px #ff003c; }
+        .success { color: #00ff00; }
+
+        /* MAIN APP */
+        #main-app {
+            display: none;
+            height: 100vh;
+            background: #0a0a0a;
+            position: relative;
+            animation: global-glitch 0.2s infinite;
+        }
+
+        @keyframes global-glitch {
+            0% { transform: translate(0); }
+            10% { transform: translate(-2px, 2px) skew(1deg); filter: hue-rotate(90deg); }
+            20% { transform: translate(2px, -2px); filter: contrast(2); }
+            30% { transform: translate(0); }
+        }
+
+        .notebook-vessel {
+            width: 90%; max-width: 800px; height: 80vh;
+            margin: 5vh auto;
+            background: #1a1a1a;
+            border: 1px solid #333;
+            box-shadow: 0 0 100px rgba(255, 0, 0, 0.2);
+            position: relative;
+            padding: 40px;
+            display: flex; flex-direction: column;
+            align-items: center; /* Memastikan elemen di tengah */
+        }
+
+        h1 {
+            font-family: 'Creepster', cursive;
+            font-size: 4rem; text-align: center;
+            letter-spacing: 15px; margin: 0;
+            color: #fff; text-shadow: 5px 0px #ff003c, -5px 0px #00ffff;
+            animation: text-shake 0.1s infinite;
+        }
+
+        @keyframes text-shake {
+            0% { transform: translate(0); }
+            50% { transform: translate(3px, -3px); }
+            100% { transform: translate(-3px, 3px); }
+        }
+
+        /* TOMBOL SEKARANG DI BAWAH TEKS DEATH NOTE */
+        #death-btn {
+            background: #000;
+            color: #ff003c;
+            border: 2px solid #ff003c;
+            padding: 10px 20px;
+            font-family: 'VT323', monospace;
+            font-size: 1.2rem;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 0 15px #7b0000;
+            margin-top: 10px;
+            z-index: 500;
+            transition: 0.3s;
+        }
+
+        #death-btn:hover {
+            background: #ff003c;
+            color: #000;
+            box-shadow: 0 0 30px #ff003c;
+        }
+
+        #death-area {
+            width: 100%;
+            flex-grow: 1;
+            background: transparent; border: none;
+            font-family: 'Creepster', cursive;
+            font-size: 3rem; color: #ff003c;
+            outline: none; resize: none;
+            margin-top: 20px;
+            text-align: center;
+            overflow-y: hidden;
+            text-shadow: 0 0 10px rgba(255, 0, 60, 0.8);
+        }
+
+        /* FINAL HORROR SCREEN */
+        #horror-screen {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #000;
+            z-index: 2000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            animation: blood-pulse 0.1s infinite;
+        }
+
+        @keyframes blood-pulse {
+            0% { background: #000; }
+            50% { background: #1a0000; }
+            100% { background: #000; }
+        }
+
+        .horror-text {
+            font-family: 'Creepster', cursive;
+            font-size: 3rem;
+            color: #ff003c;
+            text-align: center;
+            padding: 20px;
+            text-shadow: 0 0 20px #ff0000;
+            animation: text-zoom 0.5s infinite alternate;
+        }
+
+        @keyframes text-zoom {
+            from { transform: scale(1); }
+            to { transform: scale(1.1); }
+        }
+
+        .skull {
+            font-size: 12rem;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 30px #ff0000);
+            animation: skull-shake 0.1s infinite;
+        }
+
+        @keyframes skull-shake {
+            0% { transform: rotate(0deg) translate(2px, 2px); }
+            50% { transform: rotate(5deg) translate(-2px, -2px); }
+            100% { transform: rotate(-5deg) translate(2px, -2px); }
+        }
+
+        .status-bar {
+            position: absolute; bottom: 10px; left: 10px;
+            font-size: 0.8rem; color: #444;
+        }
+
+        .execute-glitch {
+            animation: fatal-error 0.5s steps(2) infinite !important;
+        }
+        @keyframes fatal-error {
+            0% { filter: invert(1); background: red; }
+            100% { filter: invert(0); background: black; }
+        }
+    </style>
+</head>
+<body>
+
+    <audio id="bg-music" loop>
+        <source src="https://files.catbox.moe/nexk1q.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="audio-starter">KLIK UNTUK MENGAKSES DEATH NOTE...</div>
+
+    <div class="overlay"></div>
+
+    <div id="loading-screen">
+        <div id="terminal"></div>
+    </div>
+
+    <div id="main-app">
+        <div class="notebook-vessel">
+            <h1>DEATH NOTE</h1>
+            <button id="death-btn">kirimkan ke malaikat maut</button>
+            <textarea id="death-area" placeholder="TULIS NAMA..." spellcheck="false"></textarea>
+            <div class="status-bar">SYSTEM_STATUS: CORRUPTED // USER_ID: KIRA</div>
+        </div>
+    </div>
+
+    <div id="horror-screen">
+        <div class="skull">💀</div>
+        <div class="horror-text">PESAN SUDAH DIKIRIMKAN KE MALAIKAT MAUT TINGGAL TUNGGU AJAL DIA.</div>
+    </div>
+
+    <script>
+        const terminal = document.getElementById('terminal');
+        const loadingScreen = document.getElementById('loading-screen');
+        const mainApp = document.getElementById('main-app');
+        const deathArea = document.getElementById('death-area');
+        const deathBtn = document.getElementById('death-btn');
+        const horrorScreen = document.getElementById('horror-screen');
+        const starter = document.getElementById('audio-starter');
+        const music = document.getElementById('bg-music');
+
+        const logs = [
+            "[OK] CONNECTING TO SHINIGAMI_REALM...",
+            "[ERROR] UNAUTHORIZED ACCESS DETECTED",
+            "[SYSTEM] BYPASSING FIREWALL... 10%",
+            "[SYSTEM] BYPASSING FIREWALL... 45%",
+            "[SYSTEM] BYPASSING FIREWALL... 99%",
+            "<span class='error'>[FATAL] KERNEL PANIC: RYUK_EYES_LINK_FAILED</span>",
+            "[INFO] OVERRIDING PROTOCOL 40_SECONDS",
+            "<span class='success'>[SUCCESS] ACCESS GRANTED. WELCOME, KIRA.</span>",
+            "INITIALIZING INTERFACE..."
+        ];
+
+        starter.addEventListener('click', () => {
+            starter.style.display = 'none';
+            loadingScreen.style.display = 'block';
+            music.play();
+            showLogs();
+        });
+
+        let logIndex = 0;
+        function showLogs() {
+            if (logIndex < logs.length) {
+                const line = document.createElement('div');
+                line.innerHTML = "> " + logs[logIndex];
+                terminal.appendChild(line);
+                logIndex++;
+                setTimeout(showLogs, Math.random() * 400 + 50);
+            } else {
+                setTimeout(() => {
+                    loadingScreen.style.display = 'none';
+                    mainApp.style.display = 'block';
+                    deathArea.focus();
+                }, 1000);
+            }
+        }
+
+        deathArea.addEventListener('input', () => {
+            document.body.style.filter = `contrast(${Math.random() * 2 + 1}) hue-rotate(${Math.random() * 10}deg)`;
+        });
+
+        deathBtn.addEventListener('click', () => {
+            const name = deathArea.value.trim();
+            
+            if (name === "") {
+                alert("NAMA WAJIB DIISI SEBELUM MENGIRIM PESAN KE MALAIKAT MAUT!");
+                deathArea.focus();
+                return;
+            }
+
+            mainApp.classList.add('execute-glitch');
+            
+            setTimeout(() => {
+                horrorScreen.style.display = 'flex';
+                setInterval(() => {
+                    horrorScreen.style.filter = `invert(${Math.round(Math.random())})`;
+                }, 2000);
+            }, 800);
+        });
+    </script>
+</body>
+</html>
